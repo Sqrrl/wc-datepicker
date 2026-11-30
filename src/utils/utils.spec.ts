@@ -1,5 +1,6 @@
 import {
   addDays,
+  addMonths,
   getDaysOfMonth,
   getFirstOfMonth,
   getFirstOfWeek,
@@ -30,6 +31,33 @@ describe('format', () => {
       new Date('2023-01-01')
     );
     expect(addDays(new Date('2022-01-01'), -1)).toEqual(new Date('2021-12-31'));
+  });
+
+  it('adds months to date and keeps the day of month', () => {
+    expect(addMonths(new Date('2026-11-16'), 1)).toEqual(
+      new Date('2026-12-16')
+    );
+    expect(addMonths(new Date('2026-12-16'), 1)).toEqual(
+      new Date('2027-01-16')
+    );
+    expect(addMonths(new Date('2026-01-16'), -1)).toEqual(
+      new Date('2025-12-16')
+    );
+    expect(addMonths(new Date('2026-01-31'), 1)).toEqual(
+      new Date('2026-02-28')
+    );
+    expect(addMonths(new Date('2028-01-31'), 1)).toEqual(
+      new Date('2028-02-29')
+    );
+    expect(addMonths(new Date('2026-03-31'), -1)).toEqual(
+      new Date('2026-02-28')
+    );
+    expect(addMonths(new Date('2028-02-29'), 12)).toEqual(
+      new Date('2029-02-28')
+    );
+    expect(addMonths(new Date('2028-02-29'), -12)).toEqual(
+      new Date('2027-02-28')
+    );
   });
 
   it('returns first day of week', () => {

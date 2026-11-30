@@ -6,6 +6,20 @@ export function addDays(date: Date, days: number): Date {
   return newDate;
 }
 
+/**
+ * Moves the date by the given number of months and keeps the day of month.
+ * If the target month is shorter, the result is its last day.
+ */
+export function addMonths(date: Date, months: number): Date {
+  const newDate = new Date(date);
+
+  newDate.setDate(1);
+  newDate.setMonth(newDate.getMonth() + months);
+  newDate.setDate(Math.min(date.getDate(), getLastOfMonth(newDate).getDate()));
+
+  return newDate;
+}
+
 export function getFirstOfWeek(date: Date, firstDayOfWeek: number): Date {
   let currentDayInWeek = date.getDay() - firstDayOfWeek;
 

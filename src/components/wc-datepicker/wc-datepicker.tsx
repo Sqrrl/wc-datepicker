@@ -11,6 +11,7 @@ import {
 } from '@stencil/core';
 import {
   addDays,
+  addMonths,
   getDaysOfMonth,
   getFirstOfMonth,
   getFirstOfWeek,
@@ -582,14 +583,9 @@ export class WCDatepicker {
 
   private onMonthSelect = (event: Event) => {
     const month = +(event.target as HTMLSelectElement).value - 1;
-    const currentDay = this.currentDate.getDate();
-    const targetDate = new Date(this.currentDate.getFullYear(), month, 1);
-    const lastDayOfTargetMonth = getLastOfMonth(targetDate).getDate();
-    const clampedDay = Math.min(currentDay, lastDayOfTargetMonth);
-    const updatedDate = new Date(
-      this.currentDate.getFullYear(),
-      month,
-      clampedDay
+    const updatedDate = addMonths(
+      this.currentDate,
+      month - this.currentDate.getMonth()
     );
 
     this.updateCurrentDate(this.clampDateToRange(updatedDate));
@@ -624,17 +620,10 @@ export class WCDatepicker {
 
     year = clampedYear;
 
-    const currentDay = this.currentDate.getDate();
-    const currentMonth = this.currentDate.getMonth();
-    const targetDate = new Date();
-
-    targetDate.setFullYear(year, currentMonth, 1);
-
-    const lastDayOfTargetMonth = getLastOfMonth(targetDate).getDate();
-    const clampedDay = Math.min(currentDay, lastDayOfTargetMonth);
-    const updatedDate = new Date();
-
-    updatedDate.setFullYear(year, currentMonth, clampedDay);
+    const updatedDate = addMonths(
+      this.currentDate,
+      (year - this.currentDate.getFullYear()) * 12
+    );
 
     this.updateCurrentDate(this.clampDateToRange(updatedDate));
   };
