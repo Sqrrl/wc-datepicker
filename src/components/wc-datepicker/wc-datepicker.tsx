@@ -464,17 +464,13 @@ export class WCDatepicker {
         potentialDate = getLastOfMonth(date);
         break;
       case 'previousMonth':
-        potentialDate = getPreviousMonth(date);
-        break;
+        return this.getAvailableDateInMonth(addMonths(date, -1)) ?? date;
       case 'nextMonth':
-        potentialDate = getNextMonth(date);
-        break;
+        return this.getAvailableDateInMonth(addMonths(date, 1)) ?? date;
       case 'previousYear':
-        potentialDate = getPreviousYear(date);
-        break;
+        return this.getAvailableDateInMonth(addMonths(date, -12)) ?? date;
       case 'nextYear':
-        potentialDate = getNextYear(date);
-        break;
+        return this.getAvailableDateInMonth(addMonths(date, 12)) ?? date;
     }
 
     while (this.disableDate(potentialDate) && !outOfRange) {
@@ -487,10 +483,6 @@ export class WCDatepicker {
         case 'nextDay':
         case 'firstOfWeek':
         case 'firstOfMonth':
-        case 'previousMonth':
-        case 'nextMonth':
-        case 'previousYear':
-        case 'nextYear':
           potentialDate = getNextDay(potentialDate);
           break;
         case 'previousSameWeekDay':
@@ -504,15 +496,7 @@ export class WCDatepicker {
       switch (direction) {
         case 'firstOfMonth':
         case 'lastOfMonth':
-        case 'previousYear':
-        case 'nextYear':
           outOfRange = potentialDate.getMonth() !== date.getMonth();
-          break;
-        case 'previousMonth':
-          outOfRange = potentialDate.getMonth() !== date.getMonth() - 1;
-          break;
-        case 'nextMonth':
-          outOfRange = potentialDate.getMonth() !== date.getMonth() + 1;
           break;
         default:
           outOfRange = !isDateInRange(potentialDate, {
@@ -529,6 +513,27 @@ export class WCDatepicker {
 
     return potentialDate;
   };
+
+  /**
+   * Returns the available date in the month of the given date that is closest
+   * to it, preferring later dates. Returns undefined if all dates are disabled.
+   */
+  private getAvailableDateInMonth(date: Date): Date | undefined {
+    for (let offset = 0; offset < 31; offset++) {
+      const candidates = [addDays(date, offset), subDays(date, offset)];
+      const availableDate = candidates.find(
+        (candidate) =>
+          candidate.getMonth() === date.getMonth() &&
+          !this.disableDate(candidate)
+      );
+
+      if (availableDate) {
+        return availableDate;
+      }
+    }
+
+    return undefined;
+  }
 
   private nextMonth = () => {
     this.updateCurrentDate(getNextMonth(this.currentDate));

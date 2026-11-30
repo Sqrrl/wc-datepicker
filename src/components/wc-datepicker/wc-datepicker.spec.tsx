@@ -36,10 +36,39 @@ function getWeekdaysHeader(page: SpecPage) {
   ).map((el) => el.innerText);
 }
 
-function triggerKeyDown(page: SpecPage, code: string) {
+function triggerKeyDown(page: SpecPage, code: string, shiftKey = false) {
   page.root
     .querySelector('.wc-datepicker__calendar')
-    .dispatchEvent(new KeyboardEvent('keydown', { code }));
+    .dispatchEvent(new KeyboardEvent('keydown', { code, shiftKey }));
+}
+
+function getCurrentDate(page: SpecPage) {
+  return page.root
+    .querySelector<HTMLTableCellElement>('.wc-datepicker__date--current')
+    .getAttribute('data-date');
+}
+
+async function pressPageKey(
+  startDate: string,
+  code: 'PageUp' | 'PageDown',
+  shiftKey = false,
+  disableDate?: (date: Date) => boolean
+) {
+  const page = await newSpecPage({
+    components: [WCDatepicker],
+    html: `<wc-datepicker start-date="${startDate}"></wc-datepicker>`,
+    language: 'en'
+  });
+
+  if (disableDate) {
+    page.root.disableDate = disableDate;
+    await page.waitForChanges();
+  }
+
+  triggerKeyDown(page, code, shiftKey);
+  await page.waitForChanges();
+
+  return getCurrentDate(page);
 }
 
 describe('wc-datepicker', () => {
@@ -250,6 +279,55 @@ describe('wc-datepicker', () => {
       page.root.querySelector('.wc-datepicker__date--current').children[0]
         .innerHTML
     ).toBe('1');
+  });
+
+  it('keeps the day of month when navigating months and years with page keys', async () => {
+    expect(await pressPageKey('2026-01-31', 'PageDown')).toBe('2026-02-28');
+    expect(await pressPageKey('2026-11-16', 'PageDown')).toBe('2026-12-16');
+    expect(await pressPageKey('2026-03-31', 'PageUp')).toBe('2026-02-28');
+    expect(await pressPageKey('2026-01-16', 'PageUp')).toBe('2025-12-16');
+    expect(await pressPageKey('2028-02-29', 'PageDown', true)).toBe(
+      '2029-02-28'
+    );
+    expect(await pressPageKey('2028-02-29', 'PageUp', true)).toBe('2027-02-28');
+  });
+
+  it('moves to the closest available date in the target month with page keys', async () => {
+    const isDisabledInFebruary = (from: number, to: number) => (date: Date) =>
+      date.getMonth() === 1 && date.getDate() >= from && date.getDate() <= to;
+
+    expect(
+      await pressPageKey(
+        '2026-01-20',
+        'PageDown',
+        false,
+        isDisabledInFebruary(16, 28)
+      )
+    ).toBe('2026-02-15');
+    expect(
+      await pressPageKey(
+        '2026-01-20',
+        'PageDown',
+        false,
+        isDisabledInFebruary(1, 24)
+      )
+    ).toBe('2026-02-25');
+    expect(
+      await pressPageKey(
+        '2026-01-20',
+        'PageDown',
+        false,
+        isDisabledInFebruary(1, 28)
+      )
+    ).toBe('2026-01-20');
+    expect(
+      await pressPageKey(
+        '2026-01-20',
+        'PageUp',
+        false,
+        (date) => getISODateString(date) === '2025-12-20'
+      )
+    ).toBe('2025-12-21');
   });
 
   it('highlights current date with keyboard selection in navigate-weeks mode', async () => {
