@@ -138,42 +138,8 @@ export function getNextDay(date: Date): Date {
   return addDays(date, 1);
 }
 
-export function getNextMonth(date: Date): Date {
-  const newDate = new Date(date);
-
-  newDate.setDate(1);
-  newDate.setMonth(newDate.getMonth() + 1);
-
-  return newDate;
-}
-
-export function getNextYear(date: Date): Date {
-  const newDate = new Date(date);
-
-  newDate.setFullYear(newDate.getFullYear() + 1);
-
-  return newDate;
-}
-
 export function getPreviousDay(date: Date): Date {
   return subDays(date, 1);
-}
-
-export function getPreviousMonth(date: Date): Date {
-  const newDate = new Date(date);
-
-  newDate.setDate(1);
-  newDate.setMonth(newDate.getMonth() - 1);
-
-  return newDate;
-}
-
-export function getPreviousYear(date: Date): Date {
-  const newDate = new Date(date);
-
-  newDate.setFullYear(newDate.getFullYear() - 1);
-
-  return newDate;
 }
 
 export function getWeekDays(

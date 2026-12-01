@@ -10,11 +10,7 @@ import {
   getMonth,
   getMonths,
   getNextDay,
-  getNextMonth,
-  getNextYear,
   getPreviousDay,
-  getPreviousMonth,
-  getPreviousYear,
   getWeekDays,
   getYear,
   isDateInRange,
@@ -152,21 +148,6 @@ describe('format', () => {
     expect(getNextDay(new Date('2022-12-31'))).toEqual(new Date('2023-01-01'));
   });
 
-  it('returns next month', () => {
-    expect(getNextMonth(new Date('2022-01-01'))).toEqual(
-      new Date('2022-02-01')
-    );
-
-    expect(getNextMonth(new Date('2022-12-20'))).toEqual(
-      new Date('2023-01-01')
-    );
-  });
-
-  it('returns next year', () => {
-    expect(getNextYear(new Date('2022-01-01'))).toEqual(new Date('2023-01-01'));
-    expect(getNextYear(new Date('2022-12-31'))).toEqual(new Date('2023-12-31'));
-  });
-
   it('returns previous day', () => {
     expect(getPreviousDay(new Date('2022-01-01'))).toEqual(
       new Date('2021-12-31')
@@ -174,25 +155,6 @@ describe('format', () => {
 
     expect(getPreviousDay(new Date('2022-01-31'))).toEqual(
       new Date('2022-01-30')
-    );
-  });
-
-  it('returns previous month', () => {
-    expect(getPreviousMonth(new Date('2022-01-01'))).toEqual(
-      new Date('2021-12-01')
-    );
-
-    expect(getPreviousMonth(new Date('2022-12-20'))).toEqual(
-      new Date('2022-11-01')
-    );
-  });
-
-  it('returns previous year', () => {
-    expect(getPreviousYear(new Date('2022-01-01'))).toEqual(
-      new Date('2021-01-01')
-    );
-    expect(getPreviousYear(new Date('2022-12-31'))).toEqual(
-      new Date('2021-12-31')
     );
   });
 

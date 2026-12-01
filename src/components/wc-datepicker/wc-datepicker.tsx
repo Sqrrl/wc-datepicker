@@ -21,9 +21,7 @@ import {
   getMonth,
   getMonths,
   getNextDay,
-  getNextMonth,
   getPreviousDay,
-  getPreviousMonth,
   getWeekDays,
   getYear,
   isDateInRange,
@@ -750,7 +748,7 @@ export class WCDatepicker {
       return false;
     }
 
-    const prevMonth = getPreviousMonth(this.currentDate);
+    const prevMonth = addMonths(this.currentDate, -1);
     const min = removeTimezoneOffset(new Date(this.minDate));
 
     // If the last day of the previous month is before minDate, disable the month navigation button.
@@ -762,7 +760,7 @@ export class WCDatepicker {
       return false;
     }
 
-    const nextMonth = getNextMonth(this.currentDate);
+    const nextMonth = addMonths(this.currentDate, 1);
     const max = removeTimezoneOffset(new Date(this.maxDate));
 
     // If the first day of the next month is after maxDate, disable.
