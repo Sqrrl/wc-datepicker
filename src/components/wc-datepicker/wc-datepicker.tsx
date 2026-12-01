@@ -531,9 +531,17 @@ export class WCDatepicker {
     return undefined;
   }
 
+  /**
+   * Moves the cursor to the closest available date in the target month. If
+   * all dates in that month are disabled, it still moves to the target month.
+   */
   private moveByMonths(months: number) {
+    const targetDate = this.clampDateToRange(
+      addMonths(this.currentDate, months)
+    );
+
     this.updateCurrentDate(
-      this.clampDateToRange(addMonths(this.currentDate, months))
+      this.getAvailableDateInMonth(targetDate) ?? targetDate
     );
   }
 

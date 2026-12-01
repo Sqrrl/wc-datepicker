@@ -61,6 +61,11 @@ async function clickButton(page: SpecPage, selector: string) {
   await page.waitForChanges();
 }
 
+function isDisabledInFebruary(from: number, to: number) {
+  return (date: Date) =>
+    date.getMonth() === 1 && date.getDate() >= from && date.getDate() <= to;
+}
+
 async function pressPageKey(
   startDate: string,
   code: 'PageUp' | 'PageDown',
@@ -315,9 +320,6 @@ describe('wc-datepicker', () => {
   });
 
   it('moves to the closest available date in the target month with page keys', async () => {
-    const isDisabledInFebruary = (from: number, to: number) => (date: Date) =>
-      date.getMonth() === 1 && date.getDate() >= from && date.getDate() <= to;
-
     expect(
       await pressPageKey('2026-01-20', 'PageDown', {
         disableDate: isDisabledInFebruary(16, 28)
@@ -387,6 +389,54 @@ describe('wc-datepicker', () => {
 
     await clickButton(minPage, '.wc-datepicker__previous-month-button');
     expect(getCurrentDate(minPage)).toBe('2026-02-25');
+  });
+
+  it('moves to the closest available date with month button and month select', async () => {
+    const buttonPage = await renderDatepicker('start-date="2026-01-20"');
+
+    buttonPage.root.disableDate = isDisabledInFebruary(16, 28);
+    await clickButton(buttonPage, '.wc-datepicker__next-month-button');
+    expect(getCurrentDate(buttonPage)).toBe('2026-02-15');
+
+    const selectPage = await renderDatepicker('start-date="2026-01-20"');
+    const monthSelect = selectPage.root.querySelector<HTMLSelectElement>(
+      '.wc-datepicker__month-select'
+    );
+
+    selectPage.root.disableDate = isDisabledInFebruary(1, 24);
+    monthSelect.value = '2';
+    monthSelect.dispatchEvent(new Event('change', { bubbles: true }));
+    await selectPage.waitForChanges();
+    expect(getCurrentDate(selectPage)).toBe('2026-02-25');
+  });
+
+  it('moves to the closest available date with year button and year input', async () => {
+    const buttonPage = await renderDatepicker(
+      'start-date="2027-02-20" show-year-stepper="true"'
+    );
+
+    buttonPage.root.disableDate = isDisabledInFebruary(16, 28);
+    await clickButton(buttonPage, '.wc-datepicker__previous-year-button');
+    expect(getCurrentDate(buttonPage)).toBe('2026-02-15');
+
+    const inputPage = await renderDatepicker('start-date="2027-02-20"');
+    const yearInput = inputPage.root.querySelector<HTMLInputElement>(
+      '.wc-datepicker__year-select'
+    );
+
+    inputPage.root.disableDate = isDisabledInFebruary(1, 24);
+    yearInput.value = '2026';
+    yearInput.dispatchEvent(new Event('change', { bubbles: true }));
+    await inputPage.waitForChanges();
+    expect(getCurrentDate(inputPage)).toBe('2026-02-25');
+  });
+
+  it('still changes the month with buttons if all dates in it are disabled', async () => {
+    const page = await renderDatepicker('start-date="2026-01-20"');
+
+    page.root.disableDate = isDisabledInFebruary(1, 28);
+    await clickButton(page, '.wc-datepicker__next-month-button');
+    expect(getCurrentDate(page)).toBe('2026-02-20');
   });
 
   it('highlights current date with keyboard selection in navigate-weeks mode', async () => {
