@@ -48,17 +48,30 @@ function getCurrentDate(page: SpecPage) {
     .getAttribute('data-date');
 }
 
+function renderDatepicker(attributes: string) {
+  return newSpecPage({
+    components: [WCDatepicker],
+    html: `<wc-datepicker ${attributes}></wc-datepicker>`,
+    language: 'en'
+  });
+}
+
 async function pressPageKey(
   startDate: string,
   code: 'PageUp' | 'PageDown',
-  shiftKey = false,
-  disableDate?: (date: Date) => boolean
+  {
+    shiftKey = false,
+    disableDate,
+    attributes = ''
+  }: {
+    shiftKey?: boolean;
+    disableDate?: (date: Date) => boolean;
+    attributes?: string;
+  } = {}
 ) {
-  const page = await newSpecPage({
-    components: [WCDatepicker],
-    html: `<wc-datepicker start-date="${startDate}"></wc-datepicker>`,
-    language: 'en'
-  });
+  const page = await renderDatepicker(
+    `start-date="${startDate}" ${attributes}`
+  );
 
   if (disableDate) {
     page.root.disableDate = disableDate;
@@ -286,10 +299,14 @@ describe('wc-datepicker', () => {
     expect(await pressPageKey('2026-11-16', 'PageDown')).toBe('2026-12-16');
     expect(await pressPageKey('2026-03-31', 'PageUp')).toBe('2026-02-28');
     expect(await pressPageKey('2026-01-16', 'PageUp')).toBe('2025-12-16');
-    expect(await pressPageKey('2028-02-29', 'PageDown', true)).toBe(
+    const shiftKey = true;
+
+    expect(await pressPageKey('2028-02-29', 'PageDown', { shiftKey })).toBe(
       '2029-02-28'
     );
-    expect(await pressPageKey('2028-02-29', 'PageUp', true)).toBe('2027-02-28');
+    expect(await pressPageKey('2028-02-29', 'PageUp', { shiftKey })).toBe(
+      '2027-02-28'
+    );
   });
 
   it('moves to the closest available date in the target month with page keys', async () => {
@@ -297,37 +314,40 @@ describe('wc-datepicker', () => {
       date.getMonth() === 1 && date.getDate() >= from && date.getDate() <= to;
 
     expect(
-      await pressPageKey(
-        '2026-01-20',
-        'PageDown',
-        false,
-        isDisabledInFebruary(16, 28)
-      )
+      await pressPageKey('2026-01-20', 'PageDown', {
+        disableDate: isDisabledInFebruary(16, 28)
+      })
     ).toBe('2026-02-15');
     expect(
-      await pressPageKey(
-        '2026-01-20',
-        'PageDown',
-        false,
-        isDisabledInFebruary(1, 24)
-      )
+      await pressPageKey('2026-01-20', 'PageDown', {
+        disableDate: isDisabledInFebruary(1, 24)
+      })
     ).toBe('2026-02-25');
     expect(
-      await pressPageKey(
-        '2026-01-20',
-        'PageDown',
-        false,
-        isDisabledInFebruary(1, 28)
-      )
+      await pressPageKey('2026-01-20', 'PageDown', {
+        disableDate: isDisabledInFebruary(1, 28)
+      })
     ).toBe('2026-01-20');
     expect(
-      await pressPageKey(
-        '2026-01-20',
-        'PageUp',
-        false,
-        (date) => getISODateString(date) === '2025-12-20'
-      )
+      await pressPageKey('2026-01-20', 'PageUp', {
+        disableDate: (date: Date) => getISODateString(date) === '2025-12-20'
+      })
     ).toBe('2025-12-21');
+  });
+
+  it('keeps page key navigation within minDate and maxDate', async () => {
+    const maxDate = 'max-date="2026-02-10"';
+    const minDate = 'min-date="2026-02-25"';
+
+    expect(
+      await pressPageKey('2026-01-20', 'PageDown', { attributes: maxDate })
+    ).toBe('2026-02-10');
+    expect(
+      await pressPageKey('2026-03-20', 'PageUp', { attributes: minDate })
+    ).toBe('2026-02-25');
+    expect(
+      await pressPageKey('2026-02-05', 'PageDown', { attributes: maxDate })
+    ).toBe('2026-02-05');
   });
 
   it('highlights current date with keyboard selection in navigate-weeks mode', async () => {

@@ -524,7 +524,7 @@ export class WCDatepicker {
       const availableDate = candidates.find(
         (candidate) =>
           candidate.getMonth() === date.getMonth() &&
-          !this.disableDate(candidate)
+          !this.isDateDisabled(candidate)
       );
 
       if (availableDate) {
