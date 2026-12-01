@@ -22,10 +22,8 @@ import {
   getMonths,
   getNextDay,
   getNextMonth,
-  getNextYear,
   getPreviousDay,
   getPreviousMonth,
-  getPreviousYear,
   getWeekDays,
   getYear,
   isDateInRange,
@@ -535,20 +533,26 @@ export class WCDatepicker {
     return undefined;
   }
 
+  private moveByMonths(months: number) {
+    this.updateCurrentDate(
+      this.clampDateToRange(addMonths(this.currentDate, months))
+    );
+  }
+
   private nextMonth = () => {
-    this.updateCurrentDate(getNextMonth(this.currentDate));
+    this.moveByMonths(1);
   };
 
   private nextYear = () => {
-    this.updateCurrentDate(getNextYear(this.currentDate));
+    this.moveByMonths(12);
   };
 
   private previousMonth = () => {
-    this.updateCurrentDate(getPreviousMonth(this.currentDate));
+    this.moveByMonths(-1);
   };
 
   private previousYear = () => {
-    this.updateCurrentDate(getPreviousYear(this.currentDate));
+    this.moveByMonths(-12);
   };
 
   private showToday = () => {
@@ -588,12 +592,8 @@ export class WCDatepicker {
 
   private onMonthSelect = (event: Event) => {
     const month = +(event.target as HTMLSelectElement).value - 1;
-    const updatedDate = addMonths(
-      this.currentDate,
-      month - this.currentDate.getMonth()
-    );
 
-    this.updateCurrentDate(this.clampDateToRange(updatedDate));
+    this.moveByMonths(month - this.currentDate.getMonth());
   };
 
   private onYearSelect = (event: Event) => {
@@ -623,14 +623,7 @@ export class WCDatepicker {
       input.value = String(clampedYear);
     }
 
-    year = clampedYear;
-
-    const updatedDate = addMonths(
-      this.currentDate,
-      (year - this.currentDate.getFullYear()) * 12
-    );
-
-    this.updateCurrentDate(this.clampDateToRange(updatedDate));
+    this.moveByMonths((clampedYear - this.currentDate.getFullYear()) * 12);
   };
 
   private onKeyDown = (event: KeyboardEvent) => {

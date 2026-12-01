@@ -56,6 +56,11 @@ function renderDatepicker(attributes: string) {
   });
 }
 
+async function clickButton(page: SpecPage, selector: string) {
+  page.root.querySelector<HTMLButtonElement>(selector).click();
+  await page.waitForChanges();
+}
+
 async function pressPageKey(
   startDate: string,
   code: 'PageUp' | 'PageDown',
@@ -348,6 +353,40 @@ describe('wc-datepicker', () => {
     expect(
       await pressPageKey('2026-02-05', 'PageDown', { attributes: maxDate })
     ).toBe('2026-02-05');
+  });
+
+  it('keeps the day of month when navigating with month and year buttons', async () => {
+    const page = await renderDatepicker(
+      'start-date="2028-01-31" show-year-stepper="true"'
+    );
+
+    await clickButton(page, '.wc-datepicker__next-month-button');
+    expect(getCurrentDate(page)).toBe('2028-02-29');
+
+    await clickButton(page, '.wc-datepicker__next-year-button');
+    expect(getCurrentDate(page)).toBe('2029-02-28');
+
+    await clickButton(page, '.wc-datepicker__previous-month-button');
+    expect(getCurrentDate(page)).toBe('2029-01-28');
+
+    await clickButton(page, '.wc-datepicker__previous-year-button');
+    expect(getCurrentDate(page)).toBe('2028-01-28');
+  });
+
+  it('keeps month button navigation within minDate and maxDate', async () => {
+    const maxPage = await renderDatepicker(
+      'start-date="2026-01-20" max-date="2026-02-10"'
+    );
+
+    await clickButton(maxPage, '.wc-datepicker__next-month-button');
+    expect(getCurrentDate(maxPage)).toBe('2026-02-10');
+
+    const minPage = await renderDatepicker(
+      'start-date="2026-03-20" min-date="2026-02-25"'
+    );
+
+    await clickButton(minPage, '.wc-datepicker__previous-month-button');
+    expect(getCurrentDate(minPage)).toBe('2026-02-25');
   });
 
   it('highlights current date with keyboard selection in navigate-weeks mode', async () => {
