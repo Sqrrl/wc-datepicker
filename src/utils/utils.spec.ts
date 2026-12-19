@@ -190,6 +190,24 @@ describe('format', () => {
     ]);
   });
 
+  it('keeps Vietnamese weekday labels distinct in both week orders', () => {
+    const weekdays = [
+      ['CN', 'Chủ Nhật'],
+      ['T2', 'Thứ Hai'],
+      ['T3', 'Thứ Ba'],
+      ['T4', 'Thứ Tư'],
+      ['T5', 'Thứ Năm'],
+      ['T6', 'Thứ Sáu'],
+      ['T7', 'Thứ Bảy']
+    ];
+
+    expect(getWeekDays(0, 'vi-VN')).toEqual(weekdays);
+    expect(getWeekDays(1, 'vi-VN')).toEqual([
+      ...weekdays.slice(1),
+      weekdays[0]
+    ]);
+  });
+
   it('returns year', () => {
     expect(getYear(new Date('2022-01-01'))).toEqual(2022);
   });

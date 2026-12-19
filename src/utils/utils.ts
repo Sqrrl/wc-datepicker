@@ -146,23 +146,28 @@ export function getWeekDays(
   firstDayOfWeek: number,
   locale?: string
 ): string[][] {
-  return new Array(7)
+  const dates = new Array(7)
     .fill(undefined)
     .map((_, index) => ((firstDayOfWeek + index) % 7) + 1)
-    .map((day) => {
-      const date = removeTimezoneOffset(new Date(`2006-01-0${day}`));
+    .map((day) => removeTimezoneOffset(new Date(`2006-01-0${day}`)));
+  const short = Intl.DateTimeFormat(locale, { weekday: 'short' });
+  const long = Intl.DateTimeFormat(locale, { weekday: 'long' });
+  let labels = dates.map((date) => short.format(date).slice(0, 3));
 
-      return [
-        Intl.DateTimeFormat(locale, {
-          weekday: 'short'
-        })
-          .format(date)
-          .slice(0, 3),
-        Intl.DateTimeFormat(locale, {
-          weekday: 'long'
-        }).format(date)
-      ];
-    });
+  // Truncation can hide the distinguishing digit in labels like “Thứ 2”.
+  if (new Set(labels).size < dates.length) {
+    const narrow = Intl.DateTimeFormat(locale, { weekday: 'narrow' });
+    const alternatives = dates.map((date) => narrow.format(date));
+
+    if (
+      new Set(alternatives).size === dates.length &&
+      alternatives.every((label) => label.length <= 3)
+    ) {
+      labels = alternatives;
+    }
+  }
+
+  return dates.map((date, index) => [labels[index], long.format(date)]);
 }
 
 export function getYear(date: Date): number {
