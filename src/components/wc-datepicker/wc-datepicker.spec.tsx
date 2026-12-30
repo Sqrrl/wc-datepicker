@@ -114,6 +114,46 @@ describe('wc-datepicker', () => {
     );
   });
 
+  it('pads a four-week month only when fixed rows are enabled', async () => {
+    const page = await renderDatepicker('start-date="2026-02-01"');
+    expect(getDisplayedDates(page)).toHaveLength(28);
+
+    page.root.setAttribute('fixed-rows', '');
+    await page.waitForChanges();
+    expect(page.root.querySelectorAll('tbody tr')).toHaveLength(6);
+    expect(getDisplayedDates(page)).toHaveLength(42);
+    expect(getDisplayedDates(page).slice(-14)).toEqual([
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14
+    ]);
+
+    page.root.removeAttribute('fixed-rows');
+    await page.waitForChanges();
+    expect(getDisplayedDates(page)).toHaveLength(28);
+  });
+
+  it('keeps six rows across month changes and respects the date limits', async () => {
+    const page = await renderDatepicker(
+      'start-date="2026-05-01" first-day-of-week="1" fixed-rows max-date="2026-06-03"'
+    );
+    const dates = () => page.root.querySelectorAll('tbody [data-date]');
+
+    expect(dates()).toHaveLength(42);
+    expect(dates()[0].getAttribute('data-date')).toBe('2026-04-27');
+    expect(dates()[41].getAttribute('data-date')).toBe('2026-06-07');
+    expect(dates()[41].getAttribute('aria-disabled')).toBe('true');
+
+    await clickButton(page, '.wc-datepicker__next-month-button');
+    expect(dates()).toHaveLength(42);
+    expect(dates()[0].getAttribute('data-date')).toBe('2026-06-01');
+    expect(dates()[41].getAttribute('data-date')).toBe('2026-07-12');
+  });
+
+  it('shows no extra week when the month already spans six rows', async () => {
+    const page = await renderDatepicker('start-date="2026-08-01" fixed-rows');
+    expect(getDisplayedDates(page)).toHaveLength(42);
+    expect(getDisplayedDates(page).slice(-5)).toEqual([1, 2, 3, 4, 5]);
+  });
+
   it('shows configured start date', async () => {
     const page = await newSpecPage({
       components: [WCDatepicker],

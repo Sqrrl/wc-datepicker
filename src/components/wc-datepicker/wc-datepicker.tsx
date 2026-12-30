@@ -89,6 +89,7 @@ export class WCDatepicker {
   @Prop() disableDate?: (date: Date) => boolean = () => false;
   @Prop() elementClassName?: string = 'wc-datepicker';
   @Prop() firstDayOfWeek?: number = 0;
+  @Prop() fixedRows?: boolean = false;
   @Prop() goToRangeStartOnSelect?: boolean = true;
   /** @deprecated Use `selectionMode="range"` instead. */
   @Prop() range?: boolean;
@@ -240,7 +241,8 @@ export class WCDatepicker {
     const daysOfMonth = getDaysOfMonth(
       this.currentDate,
       true,
-      this.firstDayOfWeek === 0 ? 7 : this.firstDayOfWeek
+      this.firstDayOfWeek === 0 ? 7 : this.firstDayOfWeek,
+      this.fixedRows
     );
 
     const calendarRows: Date[][] = [];
