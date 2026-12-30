@@ -39,7 +39,8 @@ export function getLastOfWeek(date: Date, firstDayOfWeek: number): Date {
 export function getDaysOfMonth(
   date: Date,
   padded?: boolean,
-  firstDayOfWeek?: number
+  firstDayOfWeek?: number,
+  fixedRows = false
 ): Date[] {
   const days: Date[] = [];
   const firstOfMonth = getFirstOfMonth(date);
@@ -64,7 +65,9 @@ export function getDaysOfMonth(
 
     leftPaddingDays.reverse();
 
-    const rightPadding = (7 - lastDayOfMonth + lastDayOfWeek) % 7;
+    const rightPadding = fixedRows
+      ? 6 * 7 - leftPadding - lastOfMonth.getDate()
+      : (7 - lastDayOfMonth + lastDayOfWeek) % 7;
 
     let rightPaddingAmount = rightPadding;
     let rightPaddingDay = getNextDay(lastOfMonth);
